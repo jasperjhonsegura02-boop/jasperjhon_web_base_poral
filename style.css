@@ -1,0 +1,178 @@
+/* Glassmorphism Portal - All Pages */
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    height: 100vh;
+    margin: 0;
+    padding: 20px;
+    color: white;
+    position: relative;
+    overflow: auto;
+}
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: -1;
+}
+
+/* Glass Elements */
+.glass {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 3em;
+    margin-bottom: 50px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+.btn {
+    padding: 20px 40px;
+    font-size: 1.5em;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 15px;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+    font-weight: bold;
+}
+.btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* Nav */
+nav {
+    background: #3498db;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+nav a {
+    color: white;
+    padding: 10px 20px;
+    margin: 0 5px;
+    text-decoration: none;
+    border-radius: 5px;
+    display: inline-block;
+}
+nav a:hover {
+    background: #2980b9;
+}
+
+/* Sections */
+.section {
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+}
+h3 {
+    color: #333;
+    margin-top: 0;
+}
+
+/* Forms */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+form input, form textarea, form select {
+    padding: 15px;
+    margin: 0;
+    border: none;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 400px;
+    font-size: 16px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    backdrop-filter: blur(10px);
+}
+form input::placeholder, form textarea::placeholder {
+    color: rgba(255,255,255,0.7);
+}
+form textarea {
+    height: 120px;
+    resize: vertical;
+}
+form button {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    width: auto;
+    transition: all 0.3s;
+}
+form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(46,204,113,0.4);
+}
+
+/* Tables */
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+table th, table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+table {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    overflow: hidden;
+}
+table th {
+    background: rgba(52,152,219,0.8);
+    color: white;
+    font-weight: bold;
+}
+tr:nth-child(even) {
+    background: rgba(255,255,255,0.05);
+}
+tr:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    form input, form textarea {
+        width: 100%;
+    }
+    .buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    .btn {
+        width: 250px;
+    }
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Management - Resort Restaurant Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="guest.html">Guest</a>
+    <a href="resort.html">Resort</a>
+    <a href="restaurant.html">Restaurant</a>
+    <a href="admin.html">Admin</a>
+</nav>
+
+<div class="section glass" style="padding: 30px; max-width: 1200px; margin: 0 auto;">
+    <h3 style="text-align: center; margin-bottom: 30px;">Guest Management</h3>
+    <form id="frm_guest">
+        <input id="g_name" placeholder="Name" required>
+        <input id="g_address" placeholder="Address" required>
+        <input id="g_email" placeholder="Email" required>
+        <button type="submit">Save Guest</button>
+    </form>
+    <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Email</th></tr></thead>
+        <tbody id="tb_guest"></tbody>
+    </table>
+</div>
+
+    <script src="jquery.js"></script>
+<script>
+$("#frm_guest").submit(function(e){
+    e.preventDefault();
+    $.post("save_guest.php", {
+        name: $("#g_name").val(),
+        address: $("#g_address").val(),
+        email: $("#g_email").val()
+    }, function(data){
+        alert('Guest saved successfully!');
+        loadGuest();
+        $("#frm_guest")[0].reset();
+    }).fail(function(xhr){
+        alert('Error: ' + xhr.responseText);
+    });
+});
+
+function loadGuest(){
+    $.get("get_guest.php").done(function(data){
+        let html = "";
+        (data || []).forEach(g => {
+            html += `<tr>
+                <td>${g.guest_id || ''}</td>
+                <td>${g.name || ''}</td>
+                <td>${g.address || ''}</td>
+                <td>${g.email || ''}</td>
+            </tr>`;
+        });
+        $("#tb_guest").html(html);
+    }).fail(function(){
+        $("#tb_guest").html('<tr><td colspan="4">Load error</td></tr>');
+    });
+}
+
+loadGuest();
+</script>
+</body>
+</html>

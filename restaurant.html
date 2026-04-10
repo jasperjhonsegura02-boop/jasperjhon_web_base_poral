@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Management - Resort Restaurant Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="guest.html">Guest</a>
+    <a href="resort.html">Resort</a>
+    <a href="restaurant.html">Restaurant</a>
+    <a href="admin.html">Admin</a>  
+</nav>
+
+<div class="section glass" style="padding: 30px; max-width: 1200px; margin: 0 auto;">
+    <h3 style="text-align: center; margin-bottom: 30px;">Restaurant Management</h3>
+    <form id="frm_restaurant" enctype="multipart/form-data">
+        <input id="res_name" placeholder="Name" required>
+        <textarea id="res_description" placeholder="Description"></textarea>
+        <input id="res_cuisine_type" placeholder="Cuisine Type (e.g., Italian)" required>
+        <button type="submit">Save Restaurant</button>
+    </form>
+    <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Cuisine Type</th><th>User ID</th></tr></thead>
+        <tbody id="tb_restaurant"></tbody>
+    </table>
+</div>
+
+    <script src="jquery.js"></script>
+<script>
+$("#frm_restaurant").submit(function(e){
+    e.preventDefault();
+    $.post("save_restaurant.php", {
+        name: $("#res_name").val(),
+        description: $("#res_description").val(),
+        cuisine_type: $("#res_cuisine_type").val()
+    }).done(function(data){
+            alert('Restaurant saved successfully!');
+            loadRestaurant();
+            $("#frm_restaurant")[0].reset();
+    }).fail(function(xhr){
+            alert('Error: ' + xhr.responseText);
+    });
+});
+
+function loadRestaurant(){
+    $.get("get_restaurant.php").done(function(data){
+        let html = "";
+        (data || []).forEach(r => {
+            html += `<tr>
+                <td>${r.restaurant_id || ''}</td>
+                <td>${r.name || ''}</td>
+                <td>${r.description || ''}</td>
+                <td>${r.cuisine_type || ''}</td>
+                <td>${r.user_id || r.admin_id || ''}</td>
+            </tr>`;
+        });
+        $("#tb_restaurant").html(html);
+    }).fail(function(){
+        $("#tb_restaurant").html('<tr><td colspan="5">Load error</td></tr>');
+    });
+}
+
+loadRestaurant();
+</script>
+</body>
+</html>

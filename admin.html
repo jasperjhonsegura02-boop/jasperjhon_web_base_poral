@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="index.html">Home</a>
+    <a href="guest.html">Guest</a>
+    <a href="resort.html">Resort</a>
+    <a href="restaurant.html">Restaurant</a>
+    <a href="admin.html">Admin</a>
+</nav>
+
+<div class="section glass" style="padding: 30px; max-width: 1400px; margin: 0 auto;">
+    <h3 style="text-align: center; margin-bottom: 30px;">Admin Dashboard - Edit & Delete</h3>
+    
+    <div style="display: flex; flex-direction: column; gap: 40px; align-items: center;">
+        
+        <!-- Guest Admin -->
+        <div style="width: 100%; max-width: 1200px;">
+            <h4 style="text-align: center;">Guests</h4>
+            <table id="admin-guest">
+                <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Email</th><th>Actions</th></tr></thead>
+                <tbody id="tb_admin_guest"></tbody>
+            </table>
+        </div>
+
+        <!-- Resort Admin -->
+        <div style="width: 100%; max-width: 1200px;">
+            <h4 style="text-align: center;">Resorts</h4>
+            <table id="admin-resort">
+                <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Price</th><th>User</th><th>Actions</th></tr></thead>
+                <tbody id="tb_admin_resort"></tbody>
+            </table>
+        </div>
+
+        <!-- Restaurant Admin -->
+        <div style="width: 100%; max-width: 1200px;">
+            <h4 style="text-align: center;">Restaurants</h4>
+            <table id="admin-restaurant">
+                <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Cuisine</th><th>User</th><th>Actions</th></tr></thead>
+                <tbody id="tb_admin_restaurant"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="jquery.js"></script>
+<script>
+function loadAdminData(){
+    // Guests
+    $.get("get_guest.php").done(function(data){
+        let html = "";
+        (data || []).forEach(g => {
+            html += `<tr>
+                <td>${g.guest_id}</td>
+                <td contenteditable="true" data-id="${g.guest_id}" data-field="name">${g.name}</td>
+                <td contenteditable="true" data-id="${g.guest_id}" data-field="address">${g.address}</td>
+                <td contenteditable="true" data-id="${g.guest_id}" data-field="email">${g.email}</td>
+                <td>
+<button onclick="updateRow('guest', ${g.guest_id}, this)" class="btn-small">Save</button>
+                    <button onclick="deleteRow('guest', ${g.guest_id})" class="btn-danger">Delete</button>
+                </td>
+            </tr>`;
+        });
+        $("#tb_admin_guest").html(html);
+    });
+
+    // Resorts
+    $.get("get_resort.php").done(function(data){
+        let html = "";
+        (data || []).forEach(r => {
+            html += `<tr>
+                <td>${r.resort_id}</td>
+                <td contenteditable="true" data-id="${r.resort_id}" data-field="name">${r.name}</td>
+                <td contenteditable="true" data-id="${r.resort_id}" data-field="description">${r.description}</td>
+                <td contenteditable="true" data-id="${r.resort_id}" data-field="price_range">${r.price_range}</td>
+                <td>${r.user_id || r.admin_id || ''}</td>
+                <td>
+<button onclick="updateRow('resort', ${r.resort_id}, this)" class="btn-small">Save</button>
+                    <button onclick="deleteRow('resort', ${r.resort_id})" class="btn-danger">Delete</button>
+                </td>
+            </tr>`;
+        });
+        $("#tb_admin_resort").html(html);
+    });
+
+    // Restaurants
+    $.get("get_restaurant.php").done(function(data){
+        let html = "";
+        (data || []).forEach(r => {
+            html += `<tr>
+                <td>${r.restaurant_id}</td>
+                <td contenteditable="true" data-id="${r.restaurant_id}" data-field="name">${r.name}</td>
+                <td contenteditable="true" data-id="${r.restaurant_id}" data-field="description">${r.description}</td>
+                <td contenteditable="true" data-id="${r.restaurant_id}" data-field="cuisine_type">${r.cuisine_type}</td>
+                <td>${r.user_id || r.admin_id || ''}</td>
+                <td>
+<button onclick="updateRow('restaurant', ${r.restaurant_id}, this)" class="btn-small">Save</button>
+                    <button onclick="deleteRow('restaurant', ${r.restaurant_id})" class="btn-danger">Delete</button>
+                </td>
+            </tr>`;
+        });
+        $("#tb_admin_restaurant").html(html);
+    });
+}
+
+function updateRow(table, id, btn){
+    let fields = {};
+    $(`#admin-${table} tbody tr`).filter(function() {
+        return $(this).find('td:first').text() == id;
+    }).find('[contenteditable="true"]').each(function(){
+        fields[$(this).data('field')] = $(this).text();
+    });
+    $.post(`update_tb_${table}.php`, {id: id, ...fields}).done(function(){
+        alert('Updated!');
+        $(btn).text('Saved ✓').css('background', 'green');
+        setTimeout(() => {
+            $(btn).text('Save').css('background', '#3498db');
+            loadAdminData();
+        }, 2000);
+    }).fail(function(){
+        alert('Update failed');
+    });
+}
+
+function deleteRow(table, id){
+    if(confirm('Delete?')){
+        $.post(`delete_tb_${table}.php`, {id: id}, function(){
+            alert('Deleted!');
+            loadAdminData();
+        }).fail(function(){
+            alert('Delete failed');
+        });
+    }
+}
+
+$(document).ready(loadAdminData);
+</script>
+<style>
+.btn-small {
+    background: #3498db !important;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin: 2px;
+    font-size: 12px;
+}
+.btn-danger {
+    background: #e74c3c !important;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin: 2px;
+    font-size: 12px;
+}
+</style>
+</body>
+</html>
+
